@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pemetaan Posyandu dan Bidan terhadap Kelahiran | Kota Semarang 2025</title>
+<meta name="description" content="Pemetaan Persebaran Posyandu dan Bidan terhadap Jumlah Kelahiran per Kecamatan di Kota Semarang Tahun 2025 Menggunakan QGIS dan Web.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 30S5 21.6 5 13.5a11 11 0 0 1 22 0C27 21.6 16 30 16 30z' fill='%230e6b57'/%3E%3Cpath d='M16 8.5v10M11 13.5h10' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='25.5' cy='5.5' r='3.2' fill='%23e46f15'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('pm-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)}catch(e){document.documentElement.setAttribute('data-theme','light')}</script>
+<style>
+:root{
+  --bg:#f7f5f0;--surface:#fff;--ink:#112019;--muted:#5a6b63;--line:#dfe5e2;--brand:#0e6b57;--brand-ink:#fff;--soft:#e9efec;
+  --c-posyandu:#e46f15;--c-bidan:#2987f3;--c-kelahiran:#8a1f32;
+  --r1:#f1d3db;--r2:#dd9fae;--r3:#c06a7e;--r4:#a23b53;--r5:#7a1429;
+  --sans:"Plus Jakarta Sans",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:"Bricolage Grotesque","Plus Jakarta Sans",system-ui,sans-serif;
+  --shadow:0 1px 2px rgba(17,32,25,.05),0 12px 32px rgba(17,32,25,.06);
+}
+:root[data-theme="dark"]{
+  --bg:#0b100f;--surface:#121a17;--ink:#e8f0ec;--muted:#93a39b;--line:#25322d;--brand:#46c4a3;--brand-ink:#06201a;--soft:#1b2622;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px;color-scheme:light dark}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1120px,100% - 32px);margin-inline:auto}
+.num{font-variant-numeric:tabular-nums}
+
+/* header */
+.top{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .25s}
+.top.scrolled{border-bottom-color:var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;font-size:17px}
+.brand svg{width:26px;height:26px;color:var(--brand)}
+.nav{display:flex;align-items:center;gap:4px}
+.links{display:flex;gap:2px}
+.iconbtn.menubtn{display:none}
+.nav a{padding:7px 12px;border-radius:999px;font-size:14px;font-weight:500;color:var(--muted);transition:color .2s,background .2s}
+.nav a:hover{color:var(--ink);background:var(--soft)}
+.nav a.on{color:var(--ink);background:var(--soft)}
+.iconbtn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--muted);transition:background .2s,color .2s}
+.iconbtn:hover{background:var(--soft);color:var(--ink)}
+.iconbtn svg{width:18px;height:18px}
+.sun{display:none}
+[data-theme="dark"] .sun{display:block}[data-theme="dark"] .moon{display:none}
+
+/* hero */
+.hero{padding:clamp(40px,7vw,88px) 0 clamp(48px,7vw,96px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:clamp(24px,5vw,72px);align-items:center}
+.hero h1{font-size:clamp(34px,5.2vw,58px);line-height:1.04;letter-spacing:-.035em;font-weight:700;text-wrap:balance}
+.lede{margin-top:22px;max-width:46ch;font-size:clamp(16px,1.5vw,18px);color:var(--muted)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 22px;border-radius:999px;font-weight:600;font-size:15px;transition:transform .2s,background .2s,box-shadow .2s}
+.btn.pri{background:var(--brand);color:var(--brand-ink)}
+.btn.pri:hover{transform:translateY(-2px);box-shadow:0 8px 20px color-mix(in srgb,var(--brand) 35%,transparent)}
+.btn.sec{border:1px solid var(--line);background:var(--surface)}
+.btn.sec:hover{border-color:var(--ink)}
+.hero-note{margin-top:34px;display:flex;gap:10px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:13.5px;color:var(--muted);transition:border-color .2s,color .2s}
+.chip b{color:var(--ink);font-weight:600}
+.chip:hover,.chip.on{border-color:var(--ink);color:var(--ink)}
+.chip i{width:9px;height:9px;border-radius:50%;display:block}
+
+.hmap{position:relative}
+.hmap svg{display:block;width:100%;height:auto;overflow:visible}
+.kec{fill:var(--r1);stroke:var(--bg);stroke-width:1.6;stroke-linejoin:round;cursor:pointer;transition:filter .2s,opacity .25s;outline:none;
+  stroke-dasharray:1;stroke-dashoffset:0}
+.kec[data-c="1"]{fill:var(--r1)}.kec[data-c="2"]{fill:var(--r2)}.kec[data-c="3"]{fill:var(--r3)}.kec[data-c="4"]{fill:var(--r4)}.kec[data-c="5"]{fill:var(--r5)}
+.hmap.dim .kec:not(.act){opacity:.45}
+.kec.act{stroke:var(--ink);stroke-width:2.4}
+@media (prefers-reduced-motion:no-preference){
+  .hmap.draw .kec{animation:draw 1.5s cubic-bezier(.4,.1,.2,1) both,fillin .8s ease both;animation-delay:calc(var(--i)*55ms),calc(var(--i)*55ms + 700ms)}
+}
+@keyframes draw{from{stroke-dashoffset:1;stroke:var(--ink);stroke-width:1.2}to{stroke-dashoffset:0}}
+@keyframes fillin{from{fill:transparent}}
+.readout{display:grid;grid-template-columns:auto 1fr;gap:4px 20px;align-items:end;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.readout .big{font-family:var(--serif);font-size:clamp(44px,6vw,64px);line-height:.9;font-weight:600;letter-spacing:-.03em;grid-row:span 2}
+.readout .nm{font-weight:700;font-size:17px;letter-spacing:-.01em}
+.readout .sub{font-size:13.5px;color:var(--muted)}
+.hlegend{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:12.5px;color:var(--muted)}
+.hlegend .sw{display:flex;gap:2px}.hlegend .sw i{width:26px;height:8px;border-radius:2px;display:block}
+.hlegend .sw i:nth-child(1){background:var(--r1)}.hlegend .sw i:nth-child(2){background:var(--r2)}.hlegend .sw i:nth-child(3){background:var(--r3)}.hlegend .sw i:nth-child(4){background:var(--r4)}.hlegend .sw i:nth-child(5){background:var(--r5)}
+
+/* ringkasan */
+.facts{border-block:1px solid var(--line)}
+.facts .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+.fact{padding:26px 20px 26px 0}
+.fact+.fact{padding-left:24px;border-left:1px solid var(--line)}
+.fact b{display:block;font-family:var(--serif);font-weight:600;font-size:clamp(30px,3.6vw,42px);letter-spacing:-.02em;line-height:1.05}
+.fact span{font-size:14px;color:var(--muted)}
+
+/* section */
+section.blk{padding:clamp(56px,8vw,104px) 0}
+.head{text-align:center;max-width:640px;margin:0 auto clamp(28px,4vw,44px)}
+.head h2{font-size:clamp(28px,3.6vw,40px);line-height:1.1;letter-spacing:-.03em;font-weight:700;text-wrap:balance}
+.head p{margin-top:14px;color:var(--muted)}
+
+/* peta */
+.mapbox{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;max-width:1080px;margin-inline:auto}
+.bar{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;padding:4px;background:var(--soft);border-radius:999px;gap:2px;position:relative}
+.seg button{position:relative;z-index:1;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted);transition:color .25s,background .25s}
+.seg button i{width:9px;height:9px;border-radius:50%;background:var(--c);display:block}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tools{display:flex;gap:4px}
+.tool{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:999px;font-size:13.5px;font-weight:500;color:var(--muted);transition:background .2s,color .2s}
+.tool svg{width:16px;height:16px}
+.tool:hover{background:var(--soft);color:var(--ink)}
+.tool[aria-pressed="true"]{background:var(--soft);color:var(--ink)}
+.stage{position:relative;height:clamp(440px,72vh,660px);background:var(--soft)}
+.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.foot{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.legend{padding:16px 20px}
+.legend h3{font-size:13.5px;font-weight:600;margin-bottom:10px}
+.legend h3 small{font-weight:400;color:var(--muted)}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px}
+.lg span{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}
+.lg i{width:18px;height:12px;border-radius:3px;display:block;border:1px solid rgba(0,0,0,.12)}
+.detail{padding:16px 20px;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;min-height:96px}
+.detail .empty{font-size:13.5px;color:var(--muted)}
+.detail h3{font-size:16px;font-weight:700;letter-spacing:-.01em;margin-bottom:8px}
+.dgrid{display:grid;grid-template-columns:repeat(4,auto);gap:4px 22px;justify-content:start}
+.dgrid div{display:flex;flex-direction:column}
+.dgrid b{font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.15}
+.dgrid span{font-size:12px;color:var(--muted)}
+.mapbox.noembed .seg,.mapbox.noembed .tools,.mapbox.noembed .foot{display:none}
+.mapbox.noembed .bar{display:none}
+.mapbox.full{position:fixed;inset:10px;z-index:200;max-width:none;display:flex;flex-direction:column;border-radius:16px}
+.mapbox.full .stage{flex:1;height:auto}
+body.lock{overflow:hidden}
+
+/* tabel */
+.tablewrap{max-width:1080px;margin-inline:auto;background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+.scroller{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{padding:10px 18px;text-align:right;font-size:14.5px;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-weight:600;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:0}
+thead button{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:inherit}
+thead button:hover{color:var(--ink)}
+thead th[aria-sort="ascending"] button,thead th[aria-sort="descending"] button{color:var(--ink)}
+thead th .ar{width:8px;opacity:0;transition:opacity .2s,transform .2s}
+thead th[aria-sort] .ar{opacity:1}
+thead th[aria-sort="ascending"] .ar{transform:rotate(180deg)}
+tbody tr{cursor:pointer;transition:background .15s}
+tbody tr:hover{background:var(--soft)}
+tbody td{border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:0}
+td.nm{font-weight:600}
+.cell{display:inline-block;width:92px;text-align:right}
+tfoot td{font-weight:700;border-top:2px solid var(--ink);background:var(--surface)}
+.tnote{padding:14px 18px;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
+
+/* latar belakang */
+.latar{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,6vw,88px);max-width:1080px;margin-inline:auto}
+.latar h2{font-size:clamp(28px,3.6vw,40px);line-height:1.1;letter-spacing:-.03em;font-weight:700}
+.latar .lead{margin-top:20px;font-family:var(--serif);font-size:clamp(20px,2.2vw,25px);line-height:1.4;font-weight:400}
+.latar .side{position:sticky;top:96px;align-self:start}
+/* muncul halus saat digulir */
+.js .rv{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+@media (max-width:860px){.latar{grid-template-columns:1fr}.latar .side{position:static}}
+@media (prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none}}
+
+/* metode */
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,4vw,56px);max-width:1080px;margin-inline:auto}
+.col h3{font-size:17px;font-weight:700;letter-spacing:-.01em;margin-bottom:10px}
+.col p{color:var(--muted);font-size:15px}
+.col p+p{margin-top:10px}
+.col .src{margin-top:14px;padding-left:12px;border-left:2px solid var(--c,var(--line));font-size:14px;color:var(--ink)}
+.col .src small{display:block;color:var(--muted);font-size:13px}
+
+footer{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* entrance: hanya satu momen di hero */
+@media (prefers-reduced-motion:no-preference){
+  .hero .copy>*{animation:up .7s cubic-bezier(.2,.7,.2,1) both}
+  .hero .copy>*:nth-child(2){animation-delay:.08s}.hero .copy>*:nth-child(3){animation-delay:.16s}.hero .copy>*:nth-child(4){animation-delay:.24s}
+}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+
+@media (max-width:860px){
+  .hero .wrap{grid-template-columns:1fr}
+  .facts .wrap{grid-template-columns:1fr 1fr}
+  .fact:nth-child(3){border-left:0;padding-left:0}
+  .fact:nth-child(n+3){border-top:1px solid var(--line)}
+  .cols{grid-template-columns:1fr}
+  .foot{grid-template-columns:1fr}.detail{border-left:0;border-top:1px solid var(--line)}
+}
+@media (max-width:820px){
+  .iconbtn.menubtn{display:grid}
+  .links{position:absolute;top:62px;left:16px;right:16px;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:var(--shadow);display:none}
+  .links.open{display:flex;animation:up .25s ease both}
+  .links a{padding:12px 14px;font-size:15px}
+}
+@media (max-width:560px){
+  .brand span{display:none}
+  .tool span{display:none}.tool{padding:0 10px}
+  .dgrid{grid-template-columns:repeat(2,auto)}
+  .seg button{padding:8px 12px}
+  .stage{height:min(62vh,460px)}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition-duration:.01ms!important}}
+
+/* ===== tampilan baru: aesthetic ===== */
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+  background:radial-gradient(40% 35% at 15% 10%,color-mix(in srgb,#2987f3 16%,transparent),transparent 70%),radial-gradient(35% 35% at 90% 20%,color-mix(in srgb,#e46f15 15%,transparent),transparent 70%),radial-gradient(40% 40% at 60% 95%,color-mix(in srgb,#8a1f32 12%,transparent),transparent 70%);
+  animation:drift 22s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(3%,2%,0) scale(1.06)}}
+.top{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border:0;top:12px;padding-top:0}
+.top .wrap{position:relative;height:58px;padding:0 10px 0 18px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 72%,transparent);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:var(--shadow);transition:box-shadow .3s}
+.top.scrolled .wrap{box-shadow:0 10px 40px rgba(0,0,0,.12)}
+.brand{font-family:var(--serif);font-size:19px;font-weight:700}
+.brand svg{transition:transform .5s cubic-bezier(.3,1.6,.5,1)}.brand:hover svg{transform:rotate(-12deg) scale(1.15)}
+.nav a{position:relative;font-weight:600}
+.nav a.on{background:var(--ink);color:var(--bg)}
+.prog{position:absolute;left:26px;right:26px;bottom:3px;height:2px;border-radius:2px;background:linear-gradient(90deg,#2987f3,#e46f15,#8a1f32);transform:scaleX(0);transform-origin:left}
+.hero h1{font-family:var(--serif);font-weight:700;letter-spacing:-.03em;background:linear-gradient(110deg,var(--ink) 40%,var(--c-bidan) 70%,var(--c-posyandu));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;background-size:200% auto;animation:sheen 8s linear infinite}
+@keyframes sheen{to{background-position:200% center}}
+.btn.pri{background:linear-gradient(120deg,var(--brand),#2a9d8f);box-shadow:0 6px 18px color-mix(in srgb,var(--brand) 30%,transparent)}
+.hmap{padding:18px;border-radius:28px;background:color-mix(in srgb,var(--surface) 70%,transparent);border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+.head h2,.latar h2{font-family:var(--serif);font-weight:700}
+.head h2::after{content:"";display:block;width:46px;height:4px;border-radius:4px;margin:14px auto 0;background:linear-gradient(90deg,#2987f3,#e46f15,#8a1f32)}
+.fact b{background:linear-gradient(120deg,var(--ink),var(--brand));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.srcs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:1080px;margin:0 auto 18px}
+.sc{position:relative;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--surface);transition:transform .3s,box-shadow .3s}
+.sc:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.sc i{display:block;width:28px;height:5px;border-radius:5px;background:var(--c);margin-bottom:12px}
+.sc b{display:block;font-family:var(--serif);font-size:17px}.sc span{font-size:13.5px;color:var(--muted)}
+.mapbox,.tablewrap{border-radius:26px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1080px;margin-inline:auto}
+.step{position:relative;padding:26px 24px;border:1px solid var(--line);border-radius:22px;background:var(--surface);overflow:hidden;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+.step:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+.step span{position:absolute;right:16px;top:6px;font-family:var(--serif);font-size:54px;font-weight:700;line-height:1;color:color-mix(in srgb,var(--brand) 14%,transparent)}
+.step h3{font-family:var(--serif);font-size:19px;margin-bottom:8px;position:relative}.step p{font-size:14.5px;color:var(--muted);position:relative}.step p b{color:var(--ink)}
+.step.warn{background:color-mix(in srgb,var(--c-posyandu) 8%,var(--surface))}
+.js .rv{transform:translateY(24px) scale(.98)}.js .rv.in{transform:none}
+.steps .rv:nth-child(3n+2){transition-delay:.1s}.steps .rv:nth-child(3n){transition-delay:.2s}
+@media (max-width:900px){.srcs{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr}}
+@media (max-width:820px){.top .wrap{border-radius:26px}.links{top:66px;left:0;right:0}}
+
+/* ===== peta hero tanpa kotak ===== */
+.hmap{padding:0;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;isolation:isolate}
+.hmap::before{content:"";position:absolute;inset:4% 2% 18% 2%;z-index:-1;border-radius:50%;filter:blur(46px);opacity:.85;
+  background:radial-gradient(60% 55% at 30% 35%,color-mix(in srgb,#2987f3 28%,transparent),transparent 70%),radial-gradient(55% 55% at 72% 62%,color-mix(in srgb,#e46f15 26%,transparent),transparent 70%),radial-gradient(50% 50% at 50% 85%,color-mix(in srgb,#8a1f32 22%,transparent),transparent 70%);
+  animation:float 9s ease-in-out infinite alternate}
+@keyframes float{to{transform:translateY(-10px) scale(1.05)}}
+.hmap svg{filter:drop-shadow(0 22px 22px color-mix(in srgb,var(--r5) 22%,transparent));transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.hmap:hover svg{transform:scale(1.015)}
+.kec{stroke:var(--bg);stroke-width:2}
+.readout{border-top:0;margin-top:6px}
+.hero h1{font-size:clamp(32px,4.4vw,54px);line-height:1.06}
+.mapbox{border:0;border-radius:34px}
+
+/* ===== judul hero sesuai judul paper ===== */
+.eyebrow{display:inline-block;margin:0 0 16px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 70%,transparent);font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--brand)}
+.hero h1{font-size:clamp(30px,3.7vw,48px);line-height:1.1;letter-spacing:-.025em}
+
+/* ===== kartu ringkasan: timbul transparan ===== */
+.facts{border:0}
+.facts .wrap{gap:18px;padding-block:34px 18px}
+.fact,.fact+.fact{position:relative;overflow:hidden;padding:24px 26px;border:1px solid rgba(255,255,255,.75);border-left:1px solid rgba(255,255,255,.75);border-radius:26px;
+  background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(255,255,255,.28));
+  backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);
+  box-shadow:0 18px 38px -14px rgba(20,40,32,.28),0 4px 10px rgba(20,40,32,.08),inset 0 2px 1px rgba(255,255,255,.95),inset 0 -8px 16px rgba(20,40,32,.05);
+  transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+.fact::before{content:"";position:absolute;right:-26px;top:-26px;width:96px;height:96px;border-radius:50%;background:var(--c,var(--brand));opacity:.16;filter:blur(8px)}
+.fact:nth-child(1){--c:var(--brand)}.fact:nth-child(2){--c:var(--c-posyandu)}.fact:nth-child(3){--c:var(--c-bidan)}.fact:nth-child(4){--c:var(--c-kelahiran)}
+.fact:hover{transform:translateY(-7px);box-shadow:0 26px 46px -14px rgba(20,40,32,.34),0 6px 14px rgba(20,40,32,.1),inset 0 2px 1px rgba(255,255,255,.95),inset 0 -8px 16px rgba(20,40,32,.05)}
+.fact span{position:relative;font-weight:500}
+html[data-theme="dark"] .fact,html[data-theme="dark"] .fact+.fact{border-color:rgba(255,255,255,.12);background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
+  box-shadow:0 18px 38px -14px rgba(0,0,0,.6),inset 0 1px 1px rgba(255,255,255,.18),inset 0 -8px 16px rgba(0,0,0,.25)}
+@media (max-width:820px){.fact:nth-child(3),.fact:nth-child(n+3){border:1px solid rgba(255,255,255,.75);padding:24px 26px}.facts .wrap{gap:12px}}
+
+/* ===== grafik data ===== */
+.ctitle{max-width:1080px;margin:8px auto 14px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.ctitle b{font-family:var(--serif);font-size:22px}.ctitle span{font-size:14px;color:var(--muted)}
+.charts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1080px;margin:0 auto 26px}
+.cc{position:relative;overflow:hidden;padding:22px 20px 14px;border-radius:26px;border:1px solid rgba(255,255,255,.75);
+  background:linear-gradient(150deg,rgba(255,255,255,.8),rgba(255,255,255,.3));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  box-shadow:0 18px 38px -16px rgba(20,40,32,.28),0 3px 8px rgba(20,40,32,.07),inset 0 2px 1px rgba(255,255,255,.95)}
+.cc::before{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:var(--c);opacity:.14;filter:blur(14px)}
+.cc h4{position:relative;display:flex;align-items:baseline;justify-content:space-between;font-family:var(--serif);font-size:20px;margin-bottom:2px}
+.cc h4 em{font-style:normal;font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--c)}
+.cc small{position:relative;display:block;min-height:2.9em;font-size:12.5px;line-height:1.45;color:var(--muted);margin-bottom:8px}
+.br{display:grid;grid-template-columns:116px 1fr 40px;align-items:center;gap:8px;width:100%;padding:3px 6px;margin:0 -6px;border:0;border-radius:10px;background:none;font:inherit;font-size:12.5px;color:var(--ink);text-align:left;cursor:pointer;transition:background .2s}
+.br:hover,.br:focus-visible{background:color-mix(in srgb,var(--c) 10%,transparent)}
+.br .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:12px}
+.br .t{height:9px;border-radius:9px;background:color-mix(in srgb,var(--c) 10%,transparent);overflow:hidden}
+.br .f{display:block;height:100%;width:var(--w);border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 45%,transparent),var(--c));transform:scaleX(0);transform-origin:left;transition:transform .9s cubic-bezier(.2,.7,.2,1) calc(var(--i)*45ms)}
+.cc.in .f{transform:scaleX(1)}
+.br .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.br.top .l{color:var(--ink);font-weight:700}
+.br:hover .f{filter:brightness(1.1)}
+html[data-theme="dark"] .cc{border-color:rgba(255,255,255,.12);background:linear-gradient(150deg,rgba(255,255,255,.09),rgba(255,255,255,.03));box-shadow:0 18px 38px -16px rgba(0,0,0,.6),inset 0 1px 1px rgba(255,255,255,.16)}
+@media (max-width:960px){.charts{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.br .f{transition:none;transform:scaleX(1)}}
+.step.warn{grid-column:1/-1}
+.step.warn p{max-width:none}
+.step.warn p+p{margin-top:10px}
+
+/* ===== latar belakang: alur topik sampai tujuan ===== */
+.tl{position:relative;list-style:none;display:grid;gap:14px;--p:0}
+.tl::before,.tl::after{content:"";position:absolute;z-index:0;left:29px;top:24px;width:2px;border-radius:2px}
+.tl::before{bottom:24px;background:var(--line)}
+.tl::after{height:calc((100% - 48px)*var(--p));background:linear-gradient(var(--c-bidan),var(--c-posyandu),var(--c-kelahiran))}
+.st{position:relative;z-index:1;padding:20px 24px 20px 66px;border:1px solid var(--line);border-radius:22px;background-color:var(--surface);transition:transform .3s,box-shadow .3s,border-color .3s}
+.st:hover{transform:translateX(5px);box-shadow:var(--shadow);border-color:var(--brand)}
+.st .no{position:absolute;left:12px;top:18px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:16px;color:var(--brand);background:var(--bg);border:1.5px solid var(--brand)}
+.st:last-child .no{background:var(--brand);color:var(--brand-ink)}
+.st h3{font-size:13px;font-weight:700;color:var(--brand);letter-spacing:.02em}
+.st .claim{margin:4px 0 8px;color:var(--ink);font-family:var(--serif);font-size:clamp(19px,2vw,23px);line-height:1.25;font-weight:700;letter-spacing:-.02em}
+.st p{font-size:15px;color:var(--muted)}
+.st p b{color:var(--ink);font-weight:600}
+.st p em{font-style:normal;font-size:13px;white-space:nowrap}
+.mini{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mini>span{padding:6px 12px;border-radius:999px;background:var(--soft);font-size:13px;color:var(--muted)}
+.mini b{font-family:var(--serif);font-size:15px;color:var(--ink)}
+.tl .rv:nth-child(2){transition-delay:.06s}.tl .rv:nth-child(3){transition-delay:.12s}.tl .rv:nth-child(4){transition-delay:.18s}.tl .rv:nth-child(5){transition-delay:.24s}
+@media (max-width:560px){.st{padding:18px 18px 18px 58px}.st .no{left:10px}.tl::before,.tl::after{left:27px}}
+
+/* ===== contact: bento ===== */
+.bt{max-width:760px;margin-inline:auto;display:grid;gap:14px}
+.btside{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.btc{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:20px;border:1px solid var(--line);background-color:var(--surface);transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s}
+.btc:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.btc .ic{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:var(--soft);color:var(--brand)}
+.btc .ic svg{width:20px;height:20px}
+.btc .tx{min-width:0;flex:1}
+.btc small{display:block;font-size:12px;line-height:1.3;color:var(--muted)}
+.btc b,.btc a{display:block;font-size:14.5px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.btm{color:#fff;border:0;background:linear-gradient(135deg,#0f6b57,#0b1f19)}
+.btm .ic{background:rgba(255,255,255,.14);color:#9ff0d6}
+.btm small{color:rgba(255,255,255,.7)}
+.btm a{color:#fff}
+.cpx{flex:none;height:30px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);font-size:12.5px;font-weight:600;color:#fff;transition:background .2s}
+.cpx:hover{background:rgba(255,255,255,.16)}
+.btf{position:relative;isolation:isolate;overflow:hidden;padding:clamp(22px,3.4vw,34px);border-radius:28px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow)}
+.btf::before{content:"";position:absolute;z-index:-1;right:-15%;top:-30%;width:50%;aspect-ratio:1;border-radius:50%;filter:blur(60px);opacity:.35;pointer-events:none;background:radial-gradient(circle at 30% 30%,#2987f3,transparent 65%),radial-gradient(circle at 70% 70%,#e46f15,transparent 65%)}
+.btf form{display:grid;gap:14px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fx{position:relative}
+.fx input,.fx textarea{display:block;width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1.5px solid transparent;border-radius:16px;padding:26px 18px 10px;outline:none;transition:border-color .25s,background .25s,box-shadow .25s}
+.fx textarea{min-height:130px;resize:vertical}
+.fx label{position:absolute;left:19px;top:17px;font-size:15.5px;color:var(--muted);pointer-events:none;transform-origin:left top;transition:transform .22s cubic-bezier(.2,.7,.2,1),color .2s}
+.fx input:focus+label,.fx input:not(:placeholder-shown)+label,.fx textarea:focus+label,.fx textarea:not(:placeholder-shown)+label{transform:translateY(-10px) scale(.78);color:var(--brand)}
+.fx input:focus,.fx textarea:focus{background:var(--surface);border-color:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 14%,transparent)}
+.sendx{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;height:54px;border-radius:16px;font-weight:700;font-size:16px;color:var(--brand-ink);cursor:pointer;background:linear-gradient(120deg,var(--brand),#2a9d8f);box-shadow:0 12px 26px -10px color-mix(in srgb,var(--brand) 60%,transparent);transition:transform .2s}
+.sendx svg{width:19px;height:19px;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.sendx:hover{transform:translateY(-2px)}.sendx:hover svg{transform:translate(3px,-3px)}
+.sts{min-height:1.3em;text-align:center;font-size:13.5px;color:var(--muted)}
+@media (max-width:640px){.btside,.fr{grid-template-columns:1fr}}
+
+/* ===== gerak dan detail ===== */
+.marq{overflow:hidden;padding:18px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.mq{display:flex;width:max-content;gap:12px;animation:mq 70s linear infinite}
+.marq:hover .mq{animation-play-state:paused}
+.mq span{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 70%,transparent);font-size:14px;color:var(--muted);white-space:nowrap}
+.mq b{color:var(--ink);font-weight:600}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.mq{animation:none}.marq{overflow-x:auto}}
+.step,.sc,.st,.btc:not(.btm){background-image:radial-gradient(280px circle at var(--mx,-400px) var(--my,-400px),color-mix(in srgb,var(--brand) 11%,transparent),transparent 70%)}
+.btn.pri{position:relative;overflow:hidden}
+.btn.pri::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.4) 50%,transparent 70%);transform:translateX(-130%);transition:transform .8s}
+.btn.pri:hover::after{transform:translateX(130%)}
+.head h2,.latar h2{font-size:clamp(30px,4.2vw,48px);letter-spacing:-.035em}
+.latar .lead{font-family:var(--serif);font-weight:500;letter-spacing:-.02em}
+.brand,.readout .big,.fact b,.dgrid b,.step h3,.sc b,.cc h4,.ctitle b{letter-spacing:-.025em}
+/* penunjuk menu yang bergeser */
+.links{position:relative}
+.ind{position:absolute;left:0;top:0;height:100%;width:0;border-radius:999px;background:var(--ink);transition:transform .5s cubic-bezier(.3,1.25,.4,1),width .5s cubic-bezier(.3,1.25,.4,1);z-index:0;pointer-events:none}
+.nav a{z-index:1}
+.nav a.on{background:transparent;color:var(--bg)}
+@media (max-width:820px){.ind{display:none}.nav a.on{background:var(--ink);color:var(--bg)}}
+footer{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--soft) 60%,transparent))}
+
+
+/* ===== logo dan maskot ===== */
+.brand svg{width:30px;height:30px;color:inherit}
+.mascot-wrap{position:relative;display:flex;flex-direction:column;align-items:center;margin:0 auto 6px}
+.mascot{width:clamp(110px,14vw,150px);height:auto;overflow:visible}
+.bubble{position:relative;margin-bottom:10px;padding:8px 14px;border-radius:16px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);font-size:13.5px;font-weight:600;color:var(--ink)}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;margin-left:-5px;background:var(--surface);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.m-body{transform-box:fill-box;transform-origin:50% 100%;animation:mbob 3.2s ease-in-out infinite}
+.m-eyes{transform-box:fill-box;transform-origin:50% 50%;animation:mblink 5s infinite}
+.m-armR{transform-box:view-box;transform-origin:160px 126px;animation:mwave 2.4s ease-in-out infinite}
+.m-armL{transform-box:view-box;transform-origin:40px 130px;animation:mswing 3.2s ease-in-out infinite}
+.m-shadow{transform-box:fill-box;transform-origin:center;animation:mshadow 3.2s ease-in-out infinite}
+.m-dots circle{transform-box:fill-box;transform-origin:center;animation:mdot 4s ease-in-out infinite}
+.m-dots .d2{animation-delay:-1.3s}.m-dots .d3{animation-delay:-2.6s}
+@keyframes mbob{50%{transform:translateY(-8px)}}
+@keyframes mblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes mwave{0%,100%{transform:rotate(0)}30%{transform:rotate(-22deg)}60%{transform:rotate(8deg)}}
+@keyframes mswing{50%{transform:rotate(6deg)}}
+@keyframes mshadow{50%{transform:scale(.82);opacity:.08}}
+@keyframes mdot{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.m-body,.m-eyes,.m-armR,.m-armL,.m-shadow,.m-dots circle{animation:none}}
+/* ===== logo maskot di navbar ===== */
+.brand .logo{width:40px;height:44px;flex:none;overflow:visible;transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.brand:hover .logo{transform:translateY(-2px) rotate(-6deg)}
+.lg-eyes{transform-box:fill-box;transform-origin:50% 50%;animation:mblink 5s infinite}
+.lg-armR{transform-box:view-box;transform-origin:160px 126px}
+.brand:hover .lg-armR{animation:mwave 1.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.lg-eyes,.brand:hover .lg-armR{animation:none}}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="#beranda" aria-label="PosyanduMap, ke beranda">
+  <svg class="logo" viewBox="-12 0 224 244" aria-hidden="true" focusable="false">
+    <defs><linearGradient id="lgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fb39f"/><stop offset="1" stop-color="#0e6b57"/></linearGradient></defs>
+    <g class="lg-armL"><path d="M40 130Q16 134 12 154" fill="none" stroke="#0e6b57" stroke-width="15" stroke-linecap="round"/><circle cx="12" cy="156" r="8.5" fill="#fff" stroke="#cfd9d5" stroke-width="2"/></g>
+    <g class="lg-armR"><path d="M160 126Q186 122 190 96" fill="none" stroke="#0e6b57" stroke-width="15" stroke-linecap="round"/><circle cx="190" cy="90" r="8.5" fill="#fff" stroke="#cfd9d5" stroke-width="2"/></g>
+    <path d="M100 218S28 156 28 92a72 72 0 0 1 144 0c0 64-72 126-72 126z" fill="url(#lgrad)"/>
+    <ellipse cx="66" cy="62" rx="22" ry="12" fill="#fff" opacity=".16" transform="rotate(-30 66 62)"/>
+    <path d="M60 52q40-34 80 0l-6 16q-34-14-68 0z" fill="#fff" stroke="#dfe5e2" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M100 38v14M93 45h14" stroke="#8a1f32" stroke-width="4.5" stroke-linecap="round"/>
+    <g class="lg-eyes"><ellipse cx="76" cy="100" rx="8.5" ry="10.5" fill="#112019"/><ellipse cx="124" cy="100" rx="8.5" ry="10.5" fill="#112019"/><circle cx="79" cy="96" r="3" fill="#fff"/><circle cx="127" cy="96" r="3" fill="#fff"/></g>
+    <ellipse cx="58" cy="120" rx="10" ry="6" fill="#ff8f6b" opacity=".85"/><ellipse cx="142" cy="120" rx="10" ry="6" fill="#ff8f6b" opacity=".85"/>
+    <path d="M86 122q14 24 28 0z" fill="#112019"/><path d="M93 130q7 6 14 0q-7-3-14 0z" fill="#ff8a8a"/>
+  </svg>
+  <span>PosyanduMap</span>
+</a>
+    <nav class="nav" aria-label="Navigasi utama">
+      <div class="links" id="links">
+        <i class="ind" id="ind" aria-hidden="true"></i>
+        <a href="#beranda" data-s="beranda">Beranda</a>
+        <a href="#latar" data-s="latar">Latar belakang</a>
+        <a href="#peta" data-s="peta">Peta</a>
+        <a href="#data" data-s="data">Data</a>
+        <a href="#metode" data-s="metode">Metode</a>
+        <a href="#kontak" data-s="kontak">Kontak</a>
+      </div>
+      <button class="iconbtn" id="theme" type="button" aria-label="Ganti tema terang/gelap">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <button class="iconbtn menubtn" id="menubtn" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="links">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </nav>
+    <i class="prog" id="prog" aria-hidden="true"></i>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="beranda">
+  <div class="wrap">
+    <div class="copy">
+      <p class="eyebrow">Tahun 2025 &middot; Berbasis QGIS dan Web</p>
+      <h1>Pemetaan Persebaran Posyandu dan Bidan terhadap Jumlah Kelahiran di Kota Semarang</h1>
+      <p class="lede">Hasil pemetaan di QGIS yang disajikan dalam web: sebaran Posyandu dan bidan dibandingkan dengan jumlah kelahiran di 16 kecamatan Kota Semarang. Jelajahi wilayah satu per satu di peta.</p>
+      <div class="cta">
+        <a class="btn pri" href="#peta">Buka peta interaktif</a>
+        <a class="btn sec" href="#data">Lihat tabel data</a>
+      </div>
+      <div class="hero-note" role="group" aria-label="Kecamatan terendah dan tertinggi">
+        <button class="chip" type="button" data-pick="Semarang Utara"><i style="background:var(--r5)"></i>Tertinggi <b id="chipHi"></b></button>
+        <button class="chip" type="button" data-pick="Semarang Selatan"><i style="background:var(--r1);border:1px solid var(--line)"></i>Terendah <b id="chipLo"></b></button>
+      </div>
+    </div>
+    <div class="hmap draw" id="hmap">
+      <svg id="hsvg" viewBox="0 0 1000 780" role="group" aria-label="Peta kelahiran per bidan di 16 kecamatan Kota Semarang"></svg>
+      <div class="readout" aria-live="polite">
+        <div class="big num" id="rBig">–</div>
+        <div class="nm" id="rName">Pilih kecamatan</div>
+        <div class="sub" id="rSub">Arahkan kursor atau ketuk peta</div>
+      </div>
+      <div class="hlegend"><span>Kelahiran per bidan</span><span class="sw" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>sedikit &rarr; banyak</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="facts">
+  <div class="wrap">
+    <div class="fact"><b class="num" id="fK">16</b><span>kecamatan dipetakan</span></div>
+    <div class="fact"><b class="num" id="fP"></b><span>Posyandu</span></div>
+    <div class="fact"><b class="num" id="fB"></b><span>bidan</span></div>
+    <div class="fact"><b class="num" id="fL"></b><span>kelahiran tercatat, 2025</span></div>
+  </div>
+</div>
+
+<div class="marq" aria-hidden="true"><div class="mq" id="mq"></div></div>
+
+<section class="blk" id="latar">
+  <div class="wrap latar">
+    <div class="side rv">
+      <h2>Latar belakang</h2>
+      <p class="lead">Posyandu dan bidan adalah titik layanan pertama bagi ibu dan anak. Apakah jumlah keduanya mengikuti jumlah kelahiran di tiap kecamatan?</p>
+    </div>
+    <ol class="tl" id="tl">
+      <li class="st rv"><span class="no">1</span><h3>Topik</h3>
+        <p class="claim">Posyandu dan bidan menjadi pintu pertama layanan ibu dan anak.</p>
+        <p>Posyandu dikelola bersama masyarakat dan kini melayani <b>seluruh siklus hidup</b>, dari ibu hamil, bayi, dan balita hingga lansia <em>(Kementerian Kesehatan RI, 2024; Kementerian Dalam Negeri, 2024)</em>. Asuhan yang dipimpin bidan terlatih dan teregulasi berkaitan dengan hasil ibu dan bayi yang lebih baik <em>(Renfrew dkk., 2014)</em>.</p></li>
+      <li class="st rv"><span class="no">2</span><h3>Masalah</h3>
+        <p class="claim">Adanya fasilitas belum menjamin layanan berjalan baik.</p>
+        <p>Di Desa Bhakti Idaman, alat timbang kurang layak, kader belum merata, dan kondisi geografis menyulitkan warga <em>(Sari dkk., 2026)</em>. Di Kota Padang, kunjungan balita 2023 baru <b>75,6%</b> dari target 85% <em>(Insani dkk., 2026)</em>. Layanan yang efektif juga bergantung pada keterjangkauan, penerimaan, dan mutu <em>(Campbell dkk., 2013)</em>, serta distribusi tenaga kesehatan <em>(Cometto &amp; Witter, 2013)</em>.</p></li>
+      <li class="st rv"><span class="no">3</span><h3>Data lokasi penelitian</h3>
+        <p class="claim">Rata-rata Kota Semarang menutupi selisih besar antarkecamatan.</p>
+        <p>Tahun 2025 tercatat <b><span id="bgP"></span> Posyandu</b>, <b><span id="bgB"></span> bidan</b>, dan <b><span id="bgL"></span> kelahiran</b> di 16 kecamatan <em>(BPS Kota Semarang, 2026a, 2026b, 2026c)</em>. Beban per bidan berkisar dari sekitar 5 kelahiran hingga 51, sedangkan per Posyandu hanya sekitar 11 sampai 19.</p>
+        <div class="mini"><span>Kota <b><span id="bgR"></span></b> per bidan</span><span>Kota <b><span id="bgRp"></span></b> per Posyandu</span><span>Semarang Selatan <b>5,4</b></span><span>Semarang Utara <b>51,4</b></span></div></li>
+      <li class="st rv"><span class="no">4</span><h3>Celah penelitian</h3>
+        <p class="claim">Belum ada yang membandingkan keduanya dengan kelahiran per kecamatan.</p>
+        <p>SIG menangkap, menyimpan, menganalisis, dan menampilkan data geografis <em>(Irwansyah, 2013)</em>. Untuk Posyandu, SIG sudah dipakai di Desa Cisande <em>(Ramadhan, 2025)</em>, Pringsewu <em>(Caeli, 2019)</em>, dan Kendal terhadap kepadatan penduduk <em>(Agustina dkk., 2026)</em>. Penelitian itu belum menyandingkan <b>Posyandu dan bidan dengan kelahiran</b> di Kota Semarang.</p></li>
+      <li class="st rv"><span class="no">5</span><h3>Tujuan</h3>
+        <p class="claim">Memetakan, membandingkan, lalu menyajikannya lewat web.</p>
+        <p>Memetakan persebaran Posyandu dan bidan menurut jumlah kelahiran tiap kecamatan tahun 2025, mengidentifikasi kecamatan dengan rasio tinggi dan rendah, dan menyajikannya sebagai bahan evaluasi pemerataan layanan kesehatan ibu dan anak.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="blk" id="peta">
+  <div class="wrap">
+    <div class="head rv">
+      <h2>Peta interaktif</h2>
+      <p>Pilih satu lapisan, lalu klik kecamatan untuk melihat angkanya. Gulir untuk memperbesar, seret untuk menggeser.</p>
+    </div>
+    <div class="mapbox" id="mapbox">
+      <div class="bar">
+        <div class="seg" role="group" aria-label="Pilih lapisan peta" id="seg">
+          <button type="button" data-l="posyandu" aria-pressed="true" style="--c:var(--c-posyandu)"><i></i>Posyandu</button>
+          <button type="button" data-l="bidan" aria-pressed="false" style="--c:var(--c-bidan)"><i></i>Bidan</button>
+          <button type="button" data-l="kelahiran" aria-pressed="false" style="--c:var(--c-kelahiran)"><i></i>Kelahiran</button>
+        </div>
+        <div class="tools">
+          <button class="tool" type="button" id="tBase" aria-pressed="true" title="Tampilkan atau sembunyikan peta dasar (perlu internet)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><span>Peta dasar</span>
+          </button>
+  
+          <button class="tool" type="button" id="tReset" title="Kembali ke tampilan awal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Atur ulang</span>
+          </button>
+          <button class="tool" type="button" id="tFull" aria-pressed="false" title="Layar penuh">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg><span id="tFullT">Layar penuh</span>
+          </button>
+        </div>
+      </div>
+      <div class="stage">
+        <!-- Peta qgis2web dari folder web_gis -->
+        <iframe id="mapFrame" src="./web_gis/index.html" title="Peta interaktif Posyandu, bidan, dan kelahiran Kota Semarang" loading="lazy"></iframe>
+      </div>
+      <div class="foot">
+        <div class="legend">
+          <h3 id="lgTitle">Jumlah Posyandu <small>per kecamatan</small></h3>
+          <div class="lg" id="lg"></div>
+        </div>
+        <div class="detail" id="detail"><p class="empty">Klik sebuah kecamatan pada peta, atau pilih baris di tabel di bawah.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="data" style="padding-top:0">
+  <div class="wrap">
+    <div class="head rv">
+      <h2>Data per kecamatan</h2>
+      <p>Klik judul kolom untuk mengurutkan. Klik baris untuk menyorot kecamatan di peta.</p>
+    </div>
+    <div class="srcs rv">
+      <div class="sc"><i style="--c:#0e6b57"></i><b>Batas wilayah</b><span>Shapefile poligon, 16 fitur, WGS 84. LapakGIS, edisi Juli 2026.</span></div>
+      <div class="sc"><i style="--c:var(--c-posyandu)"></i><b>Posyandu</b><span>1.643 unit. BPS Kota Semarang, 2025.</span></div>
+      <div class="sc"><i style="--c:var(--c-bidan)"></i><b>Bidan</b><span>1.405 orang (tenaga kesehatan). BPS Kota Semarang, 2025.</span></div>
+      <div class="sc"><i style="--c:var(--c-kelahiran)"></i><b>Kelahiran</b><span>25.666 akta kelahiran, sebagai pendekatan. BPS, 2025.</span></div>
+    </div>
+    <p class="ctitle rv"><b>Grafik per kecamatan</b><span>Diurutkan dari yang terbanyak. Klik batang untuk menyorot kecamatan di peta.</span></p>
+    <div class="charts" id="charts"></div>
+    <div class="tablewrap">
+      <div class="scroller">
+        <table id="tbl">
+          <thead><tr>
+            <th scope="col" data-key="n"><button type="button">Kecamatan<svg class="ar" viewBox="0 0 8 5"><path d="M0 0h8L4 5z" fill="currentColor"/></svg></button></th>
+            <th scope="col" data-key="p"><button type="button">Posyandu<svg class="ar" viewBox="0 0 8 5"><path d="M0 0h8L4 5z" fill="currentColor"/></svg></button></th>
+            <th scope="col" data-key="b"><button type="button">Bidan<svg class="ar" viewBox="0 0 8 5"><path d="M0 0h8L4 5z" fill="currentColor"/></svg></button></th>
+            <th scope="col" data-key="k"><button type="button">Kelahiran<svg class="ar" viewBox="0 0 8 5"><path d="M0 0h8L4 5z" fill="currentColor"/></svg></button></th>
+          </tr></thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+      <p class="tnote">Sumber: pengolahan data atribut pada QGIS berdasarkan dataset penelitian (BPS Kota Semarang, 2026a, 2026b, 2026c; batas wilayah LapakGIS, 2026). Akta kelahiran hanya pendekatan angka kelahiran dan dapat berbeda dari jumlah bayi yang benar-benar lahir pada tahun yang sama.</p>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="metode" style="padding-top:0">
+  <div class="wrap">
+    <div class="head rv"><h2>Metode penelitian</h2><p>Deskriptif kuantitatif dengan analisis spasial berbasis SIG pada 16 kecamatan, tahun 2025.</p></div>
+    <div class="steps">
+      <article class="step rv"><span>01</span><h3>Rancangan</h3><p>Deskriptif kuantitatif dengan analisis spasial berbasis SIG. Unit analisis adalah <b>16 kecamatan</b> Kota Semarang, data tahun 2025. Penelitian menggambarkan sebaran Posyandu, bidan, dan kelahiran, bukan menguji hubungan sebab-akibat.</p></article>
+      <article class="step rv"><span>02</span><h3>Data</h3><p><b>Spasial:</b> shapefile poligon batas kecamatan, 16 fitur, WGS 84 (EPSG:4326), LapakGIS (2026) edisi Juli 2026. <b>Non spasial</b> (BPS Kota Semarang, 2026a, 2026b, 2026c): Posyandu (1.643), bidan (1.405), dan akta kelahiran (25.666) sebagai pendekatan angka kelahiran.</p></article>
+      <article class="step rv"><span>03</span><h3>Pengolahan di QGIS</h3><p>Data Posyandu (CSV) digabung ke layer batas dengan <i>join</i> kolom <i>Kecamatan</i> dan <i>WADMKC</i>. Data bidan dan akta kelahiran dimasukkan ke tabel atribut menurut nama kecamatan. Total tiap variabel dicocokkan kembali dengan sumber agar tidak ada data hilang atau tertukar.</p></article>
+      <article class="step rv"><span>04</span><h3>Indikator</h3><p><b>Kelahiran per Posyandu</b> = kelahiran &divide; Posyandu, dan <b>kelahiran per bidan</b> = kelahiran &divide; bidan. Rata-rata kota 15,6 dan 18,3. Rasio ini ukuran ketersediaan per wilayah berbatas, sehingga dibaca sebagai gambaran umum, bukan akses yang presisi <em>(Guagliardo, 2004)</em>.</p></article>
+      <article class="step rv"><span>05</span><h3>Peta dan korelasi</h3><p>Tiga peta koroplet (Posyandu, bidan, kelahiran), masing-masing lima kelas warna berlabel kecamatan. Karena luas dan penduduk tiap kecamatan berbeda, jumlah mentah dibaca bersama rasio <em>(Cromley &amp; McLafferty, 2012)</em>. Korelasi Pearson sebagai gambaran awal: <b>r = 0,95</b> (Posyandu) dan <b>r = 0,49</b> (bidan) terhadap kelahiran.</p></article>
+      <article class="step rv"><span>06</span><h3>Penyajian web</h3><p>Peta dan data atribut hasil QGIS disajikan lewat halaman web agar bisa dilihat tanpa perangkat lunak SIG, memuat peta batas kecamatan beserta jumlah Posyandu, bidan, dan kelahiran. Data digital terpusat memudahkan pengelolaan dibanding pencatatan manual <em>(Kamilah &amp; Ratnasari, 2020; Bana dkk., 2023)</em>.</p></article>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="contact" style="padding-top:0">
+  <div class="wrap">
+    <div class="head rv">
+      <div class="mascot-wrap" aria-hidden="true">
+  <div class="bubble">Halo! Ada yang bisa dibantu?</div>
+  <svg class="mascot" viewBox="-12 0 224 244" role="img" aria-label="Maskot Mimo">
+    <defs>
+      <linearGradient id="mgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fb39f"/><stop offset="1" stop-color="#0e6b57"/></linearGradient>
+    </defs>
+    <ellipse class="m-shadow" cx="100" cy="230" rx="34" ry="6" fill="#112019" opacity=".14"/>
+    <g class="m-dots">
+      <circle class="d1" cx="14" cy="60" r="7" fill="#e46f15"/>
+      <circle class="d2" cx="190" cy="40" r="6" fill="#2987f3"/>
+      <circle class="d3" cx="196" cy="150" r="5" fill="#8a1f32"/>
+    </g>
+    <g class="m-body">
+      <g class="m-armL"><path d="M40 130Q16 134 12 154" fill="none" stroke="#0e6b57" stroke-width="15" stroke-linecap="round"/><circle cx="12" cy="156" r="8.5" fill="#fff"/></g>
+      <g class="m-armR"><path d="M160 126Q186 122 190 96" fill="none" stroke="#0e6b57" stroke-width="15" stroke-linecap="round"/><circle cx="190" cy="90" r="8.5" fill="#fff"/></g>
+      <path d="M100 218S28 156 28 92a72 72 0 0 1 144 0c0 64-72 126-72 126z" fill="url(#mgrad)"/>
+      <ellipse cx="66" cy="62" rx="22" ry="12" fill="#fff" opacity=".16" transform="rotate(-30 66 62)"/>
+      <path d="M60 52q40-34 80 0l-6 16q-34-14-68 0z" fill="#fff" stroke="#dfe5e2" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M100 38v14M93 45h14" stroke="#8a1f32" stroke-width="4.5" stroke-linecap="round"/>
+      <g class="m-eyes"><ellipse cx="76" cy="100" rx="8.5" ry="10.5" fill="#112019"/><ellipse cx="124" cy="100" rx="8.5" ry="10.5" fill="#112019"/><circle cx="79" cy="96" r="3" fill="#fff"/><circle cx="127" cy="96" r="3" fill="#fff"/></g>
+      <ellipse cx="58" cy="120" rx="10" ry="6" fill="#ff8f6b" opacity=".85"/><ellipse cx="142" cy="120" rx="10" ry="6" fill="#ff8f6b" opacity=".85"/>
+      <path d="M86 122q14 24 28 0z" fill="#112019"/><path d="M93 130q7 6 14 0q-7-3-14 0z" fill="#ff8a8a"/>
+    </g>
+  </svg>
+</div>
+      <h2>Mari berdiskusi</h2>
+      <p>Ada pertanyaan atau masukan tentang data dan peta ini? Isi formulir, pesanmu dibuka di aplikasi email.</p>
+    </div>
+    <div class="bt">
+      <div class="btside rv">
+        <div class="btc btm">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span>
+          <div class="tx"><small>Email</small><a id="mailLink" href="#"></a></div>
+          <button class="cpx" id="cpBtn" type="button">Salin</button>
+        </div>
+        <div class="btc">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 5l9 5-9 5-9-5z"/><path d="M7 12.5V16c0 1 2.2 2.5 5 2.5s5-1.5 5-2.5v-3.5"/></svg></span>
+          <div class="tx"><small>Instansi</small><b>Universitas PGRI Semarang</b></div>
+        </div>
+      </div>
+      <div class="btf rv">
+        <form id="cform" novalidate>
+          <div class="fr">
+            <div class="fx"><input id="cn" name="nama" autocomplete="name" placeholder=" " required><label for="cn">Nama</label></div>
+            <div class="fx"><input id="ce" name="email" type="email" autocomplete="email" placeholder=" " required><label for="ce">Email (Gmail)</label></div>
+          </div>
+          <div class="fx"><textarea id="cm" name="pesan" placeholder=" " required></textarea><label for="cm">Pesan</label></div>
+          <button class="sendx" type="submit">Kirim pesan<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></button>
+          <p class="sts" id="fstat" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>PosyanduMap &middot; Sistem Informasi Geografis</span>
+  </div>
+</footer>
+
+<script src="web_gis/data/KELAHIRAN_1.js"></script>
+<script>
+const DATA=[{"n":"Semarang Tengah","p":62,"b":98,"k":763},{"n":"Semarang Utara","p":95,"b":32,"k":1645},{"n":"Semarang Timur","p":74,"b":89,"k":883},{"n":"Gayamsari","p":65,"b":56,"k":1143},{"n":"Genuk","p":121,"b":91,"k":2331},{"n":"Pedurungan","p":171,"b":114,"k":3028},{"n":"Semarang Selatan","p":70,"b":160,"k":859},{"n":"Candisari","p":65,"b":48,"k":1055},{"n":"Gajahmungkur","p":49,"b":48,"k":711},{"n":"Tembalang","p":161,"b":160,"k":2920},{"n":"Banyumanik","p":142,"b":124,"k":1915},{"n":"Gunungpati","p":123,"b":67,"k":1871},{"n":"Semarang Barat","p":119,"b":101,"k":2167},{"n":"Mijen","p":109,"b":60,"k":1571},{"n":"Ngaliyan","p":167,"b":133,"k":2234},{"n":"Tugu","p":50,"b":24,"k":570}];
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const fmt=(n,d=0)=>{const s=Number(n).toFixed(d).split('.');s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');return s.join(',')};
+DATA.forEach(d=>{d.r=d.k/d.b;d.q=d.k/d.p});
+const by=Object.fromEntries(DATA.map(d=>[d.n,d]));
+const tot=DATA.reduce((a,d)=>(a.p+=d.p,a.b+=d.b,a.k+=d.k,a),{p:0,b:0,k:0});
+tot.r=tot.k/tot.b;tot.q=tot.k/tot.p;
+
+/* peta hero: digambar dari data kecamatan yang sama dengan peta WebGIS */
+(function(){
+  const svg=$('#hsvg');
+  if(typeof json_KELAHIRAN_1==='undefined'){svg.parentNode.style.display='none';return}
+  const cx=Math.cos(-6.97*Math.PI/180),NS='http://www.w3.org/2000/svg';
+  const rings=g=>(g.type==='MultiPolygon'?g.coordinates.flat():g.coordinates);
+  const feats=json_KELAHIRAN_1.features.slice().sort((a,b)=>a.properties.WADMKC.localeCompare(b.properties.WADMKC));
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  feats.forEach(f=>rings(f.geometry).forEach(r=>r.forEach(q=>{const x=q[0]*cx,y=-q[1];x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)})));
+  const s=960/(x1-x0),H=(y1-y0)*s+40;
+  svg.setAttribute('viewBox','0 0 1000 '+Math.round(H));
+  function rdp(p,e){
+    if(p.length<3)return p;
+    const a=p[0],b=p[p.length-1],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);let m=0,mi=0;
+    for(let i=1;i<p.length-1;i++){const d=L?Math.abs(dy*p[i][0]-dx*p[i][1]+b[0]*a[1]-b[1]*a[0])/L:Math.hypot(p[i][0]-a[0],p[i][1]-a[1]);if(d>m){m=d;mi=i}}
+    return m>e?rdp(p.slice(0,mi+1),e).slice(0,-1).concat(rdp(p.slice(mi),e)):[a,b];
+  }
+  feats.forEach((f,i)=>{
+    let d='';
+    rings(f.geometry).forEach(r=>{
+      let p=r.map(q=>[(q[0]*cx-x0)*s+20,(-q[1]-y0)*s+20]);
+      p=rdp(p,0.9);if(p.length>3&&p[0][0]===p[p.length-1][0]&&p[0][1]===p[p.length-1][1])p.pop();
+      if(p.length<3)return;
+      d+='M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+'Z';
+    });
+    const el=document.createElementNS(NS,'path');
+    el.setAttribute('class','kec');el.setAttribute('tabindex','0');el.setAttribute('role','button');
+    el.setAttribute('aria-label',f.properties.WADMKC);el.dataset.k=f.properties.WADMKC;
+    el.setAttribute('d',d);el.setAttribute('pathLength','1');el.style.setProperty('--i',i);
+    svg.appendChild(el);
+  });
+})();
+
+/* ringkasan */
+$('#fP').textContent=fmt(tot.p);$('#fB').textContent=fmt(tot.b);$('#fL').textContent=fmt(tot.k);
+const hi=DATA.reduce((a,d)=>d.r>a.r?d:a),lo=DATA.reduce((a,d)=>d.r<a.r?d:a);
+$('#chipHi').textContent=hi.n+' · '+fmt(hi.r,1);$('#chipLo').textContent=lo.n+' · '+fmt(lo.r,1);
+$('#chipHi').parentNode.dataset.pick=hi.n;$('#chipLo').parentNode.dataset.pick=lo.n;
+
+/* hero map */
+const cls=r=>r<10?1:r<15?2:r<20?3:r<30?4:5;
+const hmap=$('#hmap');
+$$('.kec',hmap).forEach(p=>{p.dataset.c=cls(by[p.dataset.k].r)});
+function pick(n,lock){
+  const d=by[n];if(!d)return;
+  $$('.kec',hmap).forEach(p=>p.classList.toggle('act',p.dataset.k===n));
+  hmap.classList.add('dim');
+  $('#rBig').textContent=fmt(d.r,1);$('#rName').textContent=d.n;
+  $('#rSub').textContent=fmt(d.k)+' kelahiran · '+fmt(d.b)+' bidan · '+fmt(d.p)+' Posyandu';
+  $$('.chip').forEach(c=>c.classList.toggle('on',c.dataset.pick===n));
+}
+$$('.kec',hmap).forEach(p=>{
+  const n=p.dataset.k;
+  p.addEventListener('mouseenter',()=>pick(n));p.addEventListener('focus',()=>pick(n));
+  p.addEventListener('click',()=>pick(n));
+  p.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(n)}});
+});
+$$('.chip').forEach(c=>c.addEventListener('click',()=>pick(c.dataset.pick)));
+/* selesai menggambar: tampilkan keterangan tertinggi sebagai awal */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+setTimeout(()=>pick(hi.n),reduce?0:1900);
+if(reduce)pick(hi.n);
+
+/* legenda & lapisan */
+const LAYERS={
+  posyandu:{t:'Jumlah Posyandu',c:[['#f5f8d2','49–50'],['#fec975','51–74'],['#f88e24','75–109'],['#e46f15','110–142'],['#dd5021','143–171']]},
+  bidan:{t:'Jumlah bidan',c:[['#daecff','24–32'],['#88cfff','33–67'],['#36b2ff','68–101'],['#2987f3','102–133'],['#245ae5','134–169']]},
+  kelahiran:{t:'Jumlah kelahiran',c:[['#ffeff5','570–1.061'],['#e2bbc4','1.062–1.553'],['#c58794','1.554–2.044'],['#a75363','2.045–2.536'],['#8a1f32','2.537–3.028']]}
+};
+const frame=$('#mapFrame'),box=$('#mapbox');
+const st={layer:'posyandu',base:true,kind:'qgis'};
+const theme=()=>document.documentElement.getAttribute('data-theme');
+const send=m=>{try{frame.contentWindow.postMessage(Object.assign({pm:1},m),'*')}catch(e){}};
+function syncAll(){send({type:'theme',theme:theme()});send({type:'layer',layer:st.layer});send({type:'base',on:st.base,kind:st.kind})}
+function legend(){
+  const L=LAYERS[st.layer];
+  $('#lgTitle').innerHTML=L.t+' <small>per kecamatan</small>';
+  $('#lg').innerHTML=L.c.map(c=>`<span><i style="background:${c[0]}"></i>${c[1]}</span>`).join('');
+}
+legend();
+$$('#seg button').forEach(b=>b.addEventListener('click',()=>{
+  st.layer=b.dataset.l;
+  $$('#seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  legend();send({type:'layer',layer:st.layer});
+}));
+$('#tBase').addEventListener('click',e=>{st.base=!st.base;e.currentTarget.setAttribute('aria-pressed',st.base);send({type:'base',on:st.base,kind:st.kind})});
+$('#tReset').addEventListener('click',()=>{send({type:'reset'});$('#detail').innerHTML='<p class="empty">Klik sebuah kecamatan pada peta, atau pilih baris di tabel di bawah.</p>'});
+function full(on){
+  box.classList.toggle('full',on);document.body.classList.toggle('lock',on);
+  $('#tFull').setAttribute('aria-pressed',on);$('#tFullT').textContent=on?'Tutup':'Layar penuh';
+}
+$('#tFull').addEventListener('click',()=>full(!box.classList.contains('full')));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('full'))full(false)});
+
+function detail(n){
+  const d=by[n];if(!d)return;
+  $('#detail').innerHTML=`<h3>${d.n}</h3><div class="dgrid num"><div><b>${fmt(d.p)}</b><span>Posyandu</span></div><div><b>${fmt(d.b)}</b><span>Bidan</span></div><div><b>${fmt(d.k)}</b><span>Kelahiran</span></div><div><b>${fmt(d.r,1)}</b><span>per bidan</span></div></div>`;
+}
+let ready=false;
+addEventListener('message',e=>{
+  if(e.source!==frame.contentWindow)return;
+  const d=e.data;if(!d||d.pm!==1)return;
+  if(d.type==='ready'){ready=true;box.classList.remove('noembed');syncAll()}
+  if(d.type==='select')detail(d.kec);
+  if(d.type==='baseerror'){st.base=false;$('#tBase').setAttribute('aria-pressed','false')}
+});
+frame.addEventListener('load',()=>{syncAll();setTimeout(()=>{if(!ready)box.classList.add('noembed')},2500)});
+
+/* tabel */
+const cols={p:'var(--c-posyandu)',b:'var(--c-bidan)',k:'var(--c-kelahiran)',q:'var(--c-posyandu)',r:'var(--r4)'};
+const max={};['p','b','k','q','r'].forEach(k=>max[k]=Math.max(...DATA.map(d=>d[k])));
+let sort={key:'k',dir:-1};
+function render(){
+  const rows=[...DATA].sort((a,b)=>sort.key==='n'?a.n.localeCompare(b.n,'id')*sort.dir:(a[sort.key]-b[sort.key])*sort.dir);
+  const cell=(d,k,dec)=>`<td class="num"><span class="cell" style="--w:${(d[k]/max[k]*100).toFixed(1)}%;--bar:${cols[k]}"><span>${fmt(d[k],dec)}</span></span></td>`;
+  $('#tbl tbody').innerHTML=rows.map(d=>`<tr data-n="${d.n}" tabindex="0"><td class="nm">${d.n}</td>${cell(d,'p',0)}${cell(d,'b',0)}${cell(d,'k',0)}</tr>`).join('');
+  $('#tbl tfoot').innerHTML=`<tr><td>Kota Semarang</td><td class="num">${fmt(tot.p)}</td><td class="num">${fmt(tot.b)}</td><td class="num">${fmt(tot.k)}</td></tr>`;
+  $$('#tbl thead th').forEach(th=>{th.removeAttribute('aria-sort');if(th.dataset.key===sort.key)th.setAttribute('aria-sort',sort.dir>0?'ascending':'descending')});
+}
+$$('#tbl thead th').forEach(th=>th.querySelector('button').addEventListener('click',()=>{
+  const k=th.dataset.key;sort=sort.key===k?{key:k,dir:-sort.dir}:{key:k,dir:k==='n'?1:-1};render();
+}));
+function goto(n){
+  $('#peta').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+  detail(n);
+  const go=()=>send({type:'focus',kec:n});
+  setTimeout(go,reduce?0:450);
+}
+$('#tbl tbody').addEventListener('click',e=>{const tr=e.target.closest('tr');if(tr)goto(tr.dataset.n)});
+$('#tbl tbody').addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.closest('tr');if(tr)goto(tr.dataset.n)}});
+render();
+
+/* latar belakang */
+$('#bgP').textContent=fmt(tot.p);$('#bgB').textContent=fmt(tot.b);$('#bgL').textContent=fmt(tot.k);($('#bgR')||{}).textContent=fmt(tot.r,1);($('#bgRp')||{}).textContent=fmt(tot.q,1);
+($('#bgHi')||{}).textContent='di '+hi.n+' rasionya '+fmt(hi.r,1);
+($('#bgLo')||{}).textContent='di '+lo.n+' hanya '+fmt(lo.r,1);
+
+/* contact: ganti alamat email di bawah ini dengan emailmu */
+const EMAIL='dhiniaulia828@gmail.com';
+$('#mailLink').textContent=EMAIL;$('#mailLink').href='mailto:'+EMAIL;
+$('#cform').addEventListener('submit',e=>{
+  e.preventDefault();
+  const n=$('#cn').value.trim(),m=$('#ce').value.trim(),p=$('#cm').value.trim(),s=$('#fstat');
+  if(!n||!/^\S+@\S+\.\S+$/.test(m)||!p){s.textContent='Isi nama, email yang valid, dan pesan terlebih dahulu.';return}
+  s.textContent='Membuka aplikasi email...';
+  location.href='mailto:'+EMAIL+'?subject='+encodeURIComponent('Pesan dari PosyanduMap: '+n)+'&body='+encodeURIComponent(p+'\n\n'+n+' ('+m+')');
+});
+
+/* menu mobile */
+const links=$('#links'),mb=$('#menubtn');
+mb.addEventListener('click',()=>{const o=links.classList.toggle('open');mb.setAttribute('aria-expanded',o)});
+$$('#links a').forEach(a=>a.addEventListener('click',()=>{links.classList.remove('open');mb.setAttribute('aria-expanded','false')}));
+
+/* muncul halus saat digulir */
+const rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rio.unobserve(e.target)}}),{threshold:.12});
+$$('.rv').forEach(el=>rio.observe(el));
+
+/* tema */
+$('#theme').addEventListener('click',()=>{
+  const t=theme()==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',t);
+  try{localStorage.setItem('pm-theme',t)}catch(e){}
+  send({type:'theme',theme:t});
+});
+
+/* header & menu aktif */
+const top=$('#top');
+addEventListener('scroll',()=>top.classList.toggle('scrolled',scrollY>8),{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)$$('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.s===e.target.id))}),{rootMargin:'-40% 0px -55% 0px'});
+['beranda','latar','peta','data','metode','contact'].forEach(id=>io.observe($('#'+id)));
+})();
+</script>
+<script>
+/* progres gulir + hitung naik angka ringkasan */
+(function(){var p=document.getElementById('prog');function u(){var h=document.documentElement;p.style.transform='scaleX('+(scrollY/(h.scrollHeight-innerHeight||1))+')'}addEventListener('scroll',u,{passive:true});u();
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+document.querySelectorAll('.fact b').forEach(function(el){var t=el.textContent.replace(/\./g,'');var v=parseInt(t,10);if(!v)return;var f=function(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')};el.textContent='0';
+new IntersectionObserver(function(es,o){es.forEach(function(e){if(!e.isIntersecting)return;o.disconnect();var s=performance.now();(function tick(n){var k=Math.min((n-s)/1400,1);el.textContent=f(Math.round(v*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(tick)})(s)})},{threshold:.6}).observe(el)})})();
+</script>
+<script>
+/* grafik batang per kecamatan: Posyandu, bidan, kelahiran */
+(function(){var box=document.getElementById('charts');if(!box||typeof DATA==='undefined')return;
+var f=function(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')};
+var defs=[['p','Posyandu','var(--c-posyandu)','unit'],['b','Bidan','var(--c-bidan)','orang'],['k','Kelahiran','var(--c-kelahiran)','akta']];
+box.innerHTML=defs.map(function(d){var k=d[0],a=DATA.slice().sort(function(x,y){return y[k]-x[k]}),mx=a[0][k],tot=a.reduce(function(s,x){return s+x[k]},0);
+return '<article class="cc rv" style="--c:'+d[2]+'"><h4>'+d[1]+'<em>total '+f(tot)+'</em></h4><small>Tertinggi '+a[0].n+' ('+f(a[0][k])+') &middot; terendah '+a[a.length-1].n+' ('+f(a[a.length-1][k])+')</small>'+
+a.map(function(x,i){return '<button type="button" class="br'+(i<3?' top':'')+'" data-n="'+x.n+'" style="--w:'+(x[k]/mx*100).toFixed(1)+'%;--i:'+i+'" title="'+x.n+': '+f(x[k])+' '+d[3]+'"><span class="l">'+x.n+'</span><span class="t"><i class="f"></i></span><span class="v">'+f(x[k])+'</span></button>'}).join('')+'</article>'}).join('');
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.2});
+box.querySelectorAll('.cc').forEach(function(c){io.observe(c)});
+box.addEventListener('click',function(e){var b=e.target.closest('.br');if(!b)return;var tr=document.querySelector('#tbl tbody tr[data-n="'+b.dataset.n+'"]');if(tr)tr.click()})})();
+</script>
+<script>
+/* tambahan: marquee, penunjuk menu, garis alur, sorotan kartu, salin email */
+(function(){
+var $=function(s){return document.querySelector(s)};
+/* marquee kecamatan */
+var mq=$('#mq');
+if(mq&&typeof DATA!=='undefined'){
+  var f=function(n){return n.toFixed(1).replace('.',',')};
+  var h=DATA.map(function(d){return '<span><b>'+d.n+'</b>'+f(d.k/d.b)+' per bidan</span>'}).join('');
+  mq.innerHTML=h+h;
+}
+/* penunjuk menu */
+var links=$('#links'),ind=$('#ind');
+function move(){
+  var a=links.querySelector('a.on');if(!a||!ind||innerWidth<=820)return;
+  ind.style.width=a.offsetWidth+'px';ind.style.transform='translateX('+a.offsetLeft+'px)';
+}
+if(links&&ind){
+  new MutationObserver(move).observe(links,{attributes:true,subtree:true,attributeFilter:['class']});
+  addEventListener('resize',move);addEventListener('load',move);setTimeout(move,300);
+}
+/* garis alur latar belakang mengikuti gulir */
+var tl=$('#tl');
+function prog(){
+  if(!tl)return;var r=tl.getBoundingClientRect(),v=innerHeight*0.6;
+  var p=Math.max(0,Math.min(1,(v-r.top)/r.height));tl.style.setProperty('--p',p.toFixed(3));
+}
+addEventListener('scroll',prog,{passive:true});prog();
+/* sorotan kartu mengikuti kursor */
+document.addEventListener('pointermove',function(e){
+  var c=e.target.closest&&e.target.closest('.step,.sc,.st,.btc');if(!c)return;
+  var r=c.getBoundingClientRect();
+  c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px');
+},{passive:true});
+/* tombol salin email */
+var b=$('#cpBtn'),a=$('#mailLink');
+if(b&&a)b.addEventListener('click',function(){
+  (navigator.clipboard?navigator.clipboard.writeText(a.textContent):Promise.reject()).then(function(){b.textContent='Tersalin'},function(){b.textContent='Salin manual'});
+  setTimeout(function(){b.textContent='Salin'},1800);
+});
+})();
+</script>
+</body>
+</html>

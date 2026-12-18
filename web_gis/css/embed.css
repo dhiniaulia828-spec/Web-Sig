@@ -1,0 +1,35 @@
+/* PosyanduMap - penyesuaian tampilan peta (dimuat setelah qgis2web.css) */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap');
+:root{--bg:#eef2f0;--ink:#112019;--muted:#5a6b63;--halo:rgba(255,255,255,.92);--surface:#fff;--line:#dfe5e2;--stroke:#fff}
+html[data-theme="dark"]{--bg:#0f1613;--ink:#e8f0ec;--muted:#93a39b;--halo:rgba(15,22,19,.92);--surface:#17211d;--line:#27352f;--stroke:#0f1613}
+html,body{font-family:"Plus Jakarta Sans",Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.leaflet-container{background:var(--bg)!important;padding-right:0!important;font-family:inherit}
+/* kontrol bawaan qgis2web disembunyikan, diganti kontrol di halaman utama */
+.leaflet-control-layers,.leaflet-control-search,.leaflet-control-locate,.leaflet-control-locate{display:none!important}
+.leaflet-control-zoom{border:1px solid var(--line)!important;border-radius:10px!important;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.08)!important}
+.leaflet-control-zoom a{background:var(--surface)!important;color:var(--ink)!important;border-bottom-color:var(--line)!important;width:34px!important;height:34px!important;line-height:34px!important}
+.leaflet-control-zoom a:hover{background:var(--bg)!important}
+.leaflet-control-attribution{background:var(--halo)!important;color:var(--muted)!important;font-size:10px!important}
+.leaflet-control-attribution a{color:var(--muted)!important}
+/* label kecamatan */
+.leaflet-tooltip{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+.leaflet-tooltip div{color:#111a15!important;font:600 11px/1.2 "Plus Jakarta Sans",Inter,system-ui,sans-serif!important;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 5px rgba(255,255,255,.9);white-space:nowrap;pointer-events:none}
+.leaflet-tooltip-top:before,.leaflet-tooltip-bottom:before,.leaflet-tooltip-left:before,.leaflet-tooltip-right:before{display:none!important}
+/* polygon */
+.leaflet-interactive{cursor:pointer;transition:fill-opacity .2s}
+/* popup */
+.leaflet-popup-content-wrapper{background:var(--surface)!important;color:var(--ink)!important;border-radius:12px!important;box-shadow:0 12px 32px rgba(0,0,0,.18)!important;padding:0!important}
+.leaflet-popup-tip{background:var(--surface)!important}
+.leaflet-popup-content{margin:0!important;width:auto!important;min-width:210px}
+.leaflet-popup-close-button{color:var(--muted)!important;top:8px!important;right:8px!important}
+.pm-pop{padding:14px 16px 14px}
+.pm-pop h4{margin:0 22px 10px 0;font:700 15px/1.2 inherit;letter-spacing:-.01em}
+.pm-pop dl{margin:0;display:grid;gap:0}
+.pm-pop dl>div{display:flex;justify-content:space-between;gap:18px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+.pm-pop dt{color:var(--muted)}
+.pm-pop dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.pm-pop .on dt{color:var(--ink);font-weight:600}
+.pm-pop .rasio{margin-top:2px;border-top:2px solid var(--ink)}
+.pm-pop p{margin:8px 0 0;font-size:11px;color:var(--muted);line-height:1.4}
+/* peta dasar OSM ikut tema gelap */
+html[data-theme="dark"] .pm-base{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9)}
