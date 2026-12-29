@@ -117,11 +117,11 @@ section.blk{padding:clamp(56px,8vw,104px) 0}
 .stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .foot{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
 .legend{padding:16px 20px}
-.legend h3{font-size:13.5px;font-weight:600;margin-bottom:10px}
+.legend h3{display:none}
 .legend h3 small{font-weight:400;color:var(--muted)}
-.lg{display:flex;flex-wrap:wrap;gap:6px 16px}
-.lg span{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}
-.lg i{width:18px;height:12px;border-radius:3px;display:block;border:1px solid rgba(0,0,0,.12)}
+.lg{display:flex;flex-wrap:wrap;gap:4px 10px}
+.lg span{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);white-space:nowrap}
+.lg i{width:12px;height:9px;border-radius:3px;display:block;border:1px solid rgba(0,0,0,.12)}
 .detail{padding:16px 20px;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;min-height:96px}
 .detail .empty{font-size:13.5px;color:var(--muted)}
 .detail h3{font-size:16px;font-weight:700;letter-spacing:-.01em;margin-bottom:8px}
@@ -549,7 +549,7 @@ footer{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--sof
       </div>
       <div class="foot">
         <div class="legend">
-          <h3 id="lgTitle">Jumlah Posyandu <small>per kecamatan</small></h3>
+          <h3 id="lgTitle">Rasio Posyandu <small>per kecamatan terhadap total kota</small></h3>
           <div class="lg" id="lg"></div>
         </div>
         <div class="detail" id="detail"><p class="empty">Klik sebuah kecamatan pada peta, atau pilih baris di tabel di bawah.</p></div>
@@ -747,9 +747,9 @@ if(reduce)pick(hi.n);
 
 /* legenda & lapisan */
 const LAYERS={
-  posyandu:{t:'Jumlah Posyandu',c:[['#f5f8d2','49–50'],['#fec975','51–74'],['#f88e24','75–109'],['#e46f15','110–142'],['#dd5021','143–171']]},
-  bidan:{t:'Jumlah bidan',c:[['#daecff','24–32'],['#88cfff','33–67'],['#36b2ff','68–101'],['#2987f3','102–133'],['#245ae5','134–169']]},
-  kelahiran:{t:'Jumlah kelahiran',c:[['#ffeff5','570–1.061'],['#e2bbc4','1.062–1.553'],['#c58794','1.554–2.044'],['#a75363','2.045–2.536'],['#8a1f32','2.537–3.028']]}
+  posyandu:{t:'Rasio Posyandu',c:[['#f5f8d2','≤ 0,030 (sangat rendah)'],['#fec975','0,030 – 0,045 (rendah)'],['#f88e24','0,045 – 0,066 (sedang)'],['#e46f15','0,066 – 0,086 (tinggi)'],['#dd5021','0,086 – 0,104 (sangat tinggi)']]},
+  bidan:{t:'Rasio bidan',c:[['#daecff','0,017 – 0,023 (sangat rendah)'],['#88cfff','0,023 – 0,048 (rendah)'],['#36b2ff','0,048 – 0,072 (sedang)'],['#2987f3','0,072 – 0,095 (tinggi)'],['#245ae5','0,095 – 0,114 (sangat tinggi)']]},
+  kelahiran:{t:'Rasio kelahiran',c:[['#ffeff5','0,022 – 0,041 (sangat rendah)'],['#e2bbc4','0,041 – 0,060 (rendah)'],['#c58794','0,060 – 0,080 (sedang)'],['#a75363','0,080 – 0,099 (tinggi)'],['#8a1f32','0,099 – 0,118 (sangat tinggi)']]}
 };
 const frame=$('#mapFrame'),box=$('#mapbox');
 const st={layer:'posyandu',base:true,kind:'qgis'};
@@ -758,7 +758,7 @@ const send=m=>{try{frame.contentWindow.postMessage(Object.assign({pm:1},m),'*')}
 function syncAll(){send({type:'theme',theme:theme()});send({type:'layer',layer:st.layer});send({type:'base',on:st.base,kind:st.kind})}
 function legend(){
   const L=LAYERS[st.layer];
-  $('#lgTitle').innerHTML=L.t+' <small>per kecamatan</small>';
+  $('#lgTitle').innerHTML=L.t+' <small>per kecamatan'+(st.layer==='kelahiran'?'':' terhadap total kota')+'</small>';
   $('#lg').innerHTML=L.c.map(c=>`<span><i style="background:${c[0]}"></i>${c[1]}</span>`).join('');
 }
 legend();
